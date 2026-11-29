@@ -1087,7 +1087,7 @@ pub fn help_full_text() -> String {
                                               可选: fulltext, exact, wildcard, regex\n\
                                      -v, --invert             反向匹配: 返回未命中的行\n\
                                      -e, --export <PATH>      将搜索结果导出为 CSV 文件\n\
-                                      -x, --sql <QUERY>        执行 SQL SELECT 查询\n\
+                                      -x, --sql <QUERY>        执行只读 SQL 查询\n\
                                       -t, --list-tables        列出已导入表及其别名和列名\n\
                                        -f, --format <FORMAT>    输出格式: markdown (默认), pretty, json, simple (TSV)\n\
                                        -g, --aggregate <COL>    聚合列: 统计匹配行在该列的值分布\n\
@@ -1163,7 +1163,7 @@ pub fn help_full_text() -> String {
                                                Choices: fulltext, exact, wildcard, regex\n\
                                      -v, --invert             Invert match: show non-matching rows\n\
                                      -e, --export <PATH>      Export search results to a CSV file\n\
-                                      -x, --sql <QUERY>        Execute a SQL SELECT query\n\
+                                      -x, --sql <QUERY>        Execute a read-only SQL query\n\
                                       -t, --list-tables        List imported tables with aliases and columns\n\
                                        -f, --format <FORMAT>    Output format: markdown (default), pretty, json, simple (TSV)\n\
                                        -g, --aggregate <COL>    Aggregate column: count distinct values in matched rows\n\

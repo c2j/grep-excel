@@ -30,3 +30,11 @@ Thumbs.db
 
 # Logs
 *.log
+
+# OINK / Hugo documentation build outputs and local caches
+docs/public/
+docs/resources/
+docs/.hugo_build.lock
+docs/.hugo_cache/
+go.work
+go.work.sum

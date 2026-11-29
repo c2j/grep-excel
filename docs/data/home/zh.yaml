@@ -1,0 +1,45 @@
+sections: [hero, metrics, cards, cta]
+
+hero:
+  align: center
+  eyebrow: 开源表格搜索工具
+  title_lines:
+    - words: [{ text: 面向表格文件的 }]
+    - words: [{ text: grep。 }]
+  lead: 在终端界面、CLI 或 MCP 服务中，用关键词或 SQL 搜索 Excel、CSV、HTML、Word、PowerPoint、PDF、Parquet 与压缩包。
+  actions:
+    - { label: 快速开始, url: docs/getting-started/, icon: fa-solid fa-rocket, style: primary }
+    - { label: GitHub, url: 'https://github.com/c2j/grep-excel', external: true, icon: fa-brands fa-github, style: ghost }
+
+metrics:
+  title: 一个工具，三种使用方式
+  columns: 3
+  items:
+    - { value: 19, label: MCP 工具 }
+    - { value: 4, label: 搜索模式 }
+    - { value: 3, label: 编译期引擎 }
+
+cards:
+  eyebrow: 从这里开始
+  title: 从第一次匹配到自动化分析
+  columns: 3
+  items:
+    - title: 安装并搜索
+      desc: 从源码构建或下载发行版，然后搜索第一个工作簿。
+      icon: fa-solid fa-magnifying-glass
+      url: docs/getting-started/
+    - title: 使用 SQL 查询
+      desc: 对导入的工作表进行过滤、关联、聚合和导出。
+      icon: fa-solid fa-database
+      url: docs/search-and-sql/
+    - title: 连接 AI 助手
+      desc: 通过 MCP stdio 提供与 --exec 相同的 19 个工具。
+      icon: fa-solid fa-robot
+      url: docs/mcp/
+
+cta:
+  title: 让 SQL 直接处理你已有的文件。
+  text: 无需先导入数据库。从工作簿、报告或压缩包开始即可。
+  label: 阅读快速开始
+  url: docs/getting-started/
+  style: primary

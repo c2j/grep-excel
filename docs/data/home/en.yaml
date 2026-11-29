@@ -1,0 +1,45 @@
+sections: [hero, metrics, cards, cta]
+
+hero:
+  align: center
+  eyebrow: Open-source tabular search
+  title_lines:
+    - words: [{ text: grep, but for }]
+    - words: [{ text: spreadsheets. }]
+  lead: Search Excel, CSV, HTML, Word, PowerPoint, PDF, Parquet, and archives with keywords or SQL—from a TUI, CLI, or MCP server.
+  actions:
+    - { label: Get started, url: docs/getting-started/, icon: fa-solid fa-rocket, style: primary }
+    - { label: GitHub, url: 'https://github.com/c2j/grep-excel', external: true, icon: fa-brands fa-github, style: ghost }
+
+metrics:
+  title: One tool, three ways to work
+  columns: 3
+  items:
+    - { value: 19, label: MCP tools }
+    - { value: 4, label: Search modes }
+    - { value: 3, label: Compile-time engines }
+
+cards:
+  eyebrow: Start here
+  title: From first match to automated analysis
+  columns: 3
+  items:
+    - title: Install and search
+      desc: Build from source or download a release, then search your first workbook.
+      icon: fa-solid fa-magnifying-glass
+      url: docs/getting-started/
+    - title: Query with SQL
+      desc: Filter, join, aggregate, and export data across imported sheets.
+      icon: fa-solid fa-database
+      url: docs/search-and-sql/
+    - title: Connect an AI assistant
+      desc: Expose the same 19 tools over MCP stdio for exploration, analysis, and edits.
+      icon: fa-solid fa-robot
+      url: docs/mcp/
+
+cta:
+  title: Bring SQL to the files you already have.
+  text: No database import is required. Start with a workbook, report, or archive.
+  label: Read the quick start
+  url: docs/getting-started/
+  style: primary
