@@ -30,11 +30,11 @@ A `?` suffix marks an optional parameter. Numeric row indexes and limits are JSO
 | Tool | Parameters | Purpose |
 |------|------------|---------|
 | `search` | `query: String`, `column: String?`, `sheet: String?`, `mode: String?`, `limit: usize?`, `aggregate: String?`, `invert: bool?`, `context_lines: usize?`, `conditions: Vec<SearchCondition>?` | Search rows with optional context and AND conditions; default limit 100 |
-| `execute_sql` | `sql: String`, `limit: usize?` | Execute a validated read-only SQL query; default limit 1000 when the query has no `LIMIT` |
+| `execute_sql` | `sql: String`, `limit: usize?` | Execute a validated read-only SQL query; best-effort default cap of 1000 when no `LIMIT` is detected |
 | `get_sheet_statistics` | `file_name: String`, `sheet_name: String`, `max_top_values: usize?` | Return row/column counts, nulls, distinct counts, and top values |
 | `materialize_query` | `name: String`, `sql: String`, `replace: bool?`, `max_rows: usize?` | Store a read-only query result as a session temp table; `replace` defaults to true |
 | `drop_temp_table` | `name: String` | Drop a session temp table |
-| `export_query` | `sql: String`, `output_path: String`, `sheet_name: String?` | Write a SQL query result to XLSX; default sheet `Sheet1`; defaults to 10,000 rows only when SQL has no `LIMIT` |
+| `export_query` | `sql: String`, `output_path: String`, `sheet_name: String?` | Write a SQL query result to XLSX; default sheet `Sheet1`; best-effort default cap of 10,000 rows when no `LIMIT` is detected |
 
 `SearchCondition` has `column: String`, `operator: String`, and `value: String`. Supported operators are `=`, `==`, `!=`, `<>`, `ILIKE`, `LIKE`, `>`, `<`, `>=`, and `<=`. Conditions are combined with AND.
 

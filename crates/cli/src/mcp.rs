@@ -446,7 +446,7 @@ impl GrepExcelServer {
     }
 
     #[tool(
-        description = "Run a validated read-only SQL query and export the result rows to a new .xlsx file. Uses a 10,000-row default only when SQL has no LIMIT; an explicit LIMIT is honored. The memory engine does not support SQL queries."
+        description = "Run a validated read-only SQL query and export the result rows to a new .xlsx file. Applies a best-effort 10,000-row default cap when no LIMIT is detected; an explicit LIMIT is honored. The memory engine does not support SQL queries."
     )]
     pub async fn export_query(
         &self,

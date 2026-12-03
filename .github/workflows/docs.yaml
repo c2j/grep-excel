@@ -72,7 +72,7 @@ jobs:
           PAGES_BASE_URL: ${{ steps.pages.outputs.base_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
         run: |
           hugo --cleanDestinationDir --gc --minify --environment production \
-            --printPathWarnings \
+            --printPathWarnings --panicOnWarning \
             --baseURL "$PAGES_BASE_URL"
 
       - name: Upload Pages artifact

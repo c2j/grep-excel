@@ -33,7 +33,7 @@ cards:
       icon: fa-solid fa-database
       url: docs/search-and-sql/
     - title: 连接 AI 助手
-      desc: 通过 MCP stdio 提供与 --exec 相同的 19 个工具。
+      desc: 通过 MCP stdio 提供 19 个工具，用于探索、分析和编辑。
       icon: fa-solid fa-robot
       url: docs/mcp/
 

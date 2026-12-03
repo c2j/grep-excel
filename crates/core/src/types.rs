@@ -225,7 +225,9 @@ pub struct SqlQueryParams {
     pub sql: String,
     #[cfg_attr(
         feature = "mcp-server",
-        schemars(description = "Maximum results when SQL has no LIMIT (default: 1000)")
+        schemars(
+            description = "Best-effort maximum results cap when no LIMIT is detected (default: 1000)"
+        )
     )]
     pub limit: Option<usize>,
 }

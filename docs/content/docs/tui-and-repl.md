@@ -30,6 +30,7 @@ When files are supplied, the first sheet opens automatically. Press `/` or `e` t
 | `n` | Load more results |
 | `o` | Open files or the file picker |
 | `s` | Export current results to CSV |
+| `S` | Open SQL table information |
 | `d` | Clear imported files, loaded data, results, and SQL state |
 | `v` | Toggle flat and table views |
 | `q` | Quit |

@@ -93,4 +93,4 @@ grep_excel data.xlsx --exec '{
 }'
 ```
 
-SQL export requires a SQL-capable engine and XLSX writing support. Execution defaults to 10,000 rows only when the query has no `LIMIT`; an explicit `LIMIT` is honored. An empty result is an error rather than an empty workbook.
+SQL export requires a SQL-capable engine and XLSX writing support. Execution applies a best-effort default cap of 10,000 rows when no `LIMIT` is detected; an explicit `LIMIT` is honored. An empty result is an error rather than an empty workbook.

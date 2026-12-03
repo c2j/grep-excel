@@ -30,11 +30,11 @@ weight: 80
 | 工具 | 参数 | 用途 |
 |------|------|------|
 | `search` | `query: String`、`column: String?`、`sheet: String?`、`mode: String?`、`limit: usize?`、`aggregate: String?`、`invert: bool?`、`context_lines: usize?`、`conditions: Vec<SearchCondition>?` | 搜索行，支持上下文和 AND 条件；默认上限 100 |
-| `execute_sql` | `sql: String`、`limit: usize?` | 执行经过校验的只读 SQL 查询；查询没有 `LIMIT` 时默认上限为 1000 |
+| `execute_sql` | `sql: String`、`limit: usize?` | 执行经过校验的只读 SQL 查询；尽力检测无 `LIMIT` 时默认上限为 1000 |
 | `get_sheet_statistics` | `file_name: String`、`sheet_name: String`、`max_top_values: usize?` | 返回行列数、空值数、不同值计数和 Top 值 |
 | `materialize_query` | `name: String`、`sql: String`、`replace: bool?`、`max_rows: usize?` | 将只读查询结果存为会话临时表；`replace` 默认为 true |
 | `drop_temp_table` | `name: String` | 删除会话临时表 |
-| `export_query` | `sql: String`、`output_path: String`、`sheet_name: String?` | 将 SQL 查询结果写入 XLSX；默认工作表为 `Sheet1`；仅当 SQL 没有 `LIMIT` 时默认限制为 10,000 行 |
+| `export_query` | `sql: String`、`output_path: String`、`sheet_name: String?` | 将 SQL 查询结果写入 XLSX；默认工作表为 `Sheet1`；尽力检测无 `LIMIT` 时默认限制为 10,000 行 |
 
 `SearchCondition` 包含 `column: String`、`operator: String` 和 `value: String`。支持 `=`、`==`、`!=`、`<>`、`ILIKE`、`LIKE`、`>`、`<`、`>=` 和 `<=`。多个条件以 AND 组合。
 

@@ -1817,7 +1817,7 @@ fn print_exec_help() {
             println!("                       参数: query, column?, sheet?, mode?, limit?, aggregate?, invert?");
             println!();
             println!("  \x1b[1mexecute_sql\x1b[0m          执行经过校验的只读 SQL 查询");
-            println!("                       参数: sql, limit? (SQL 无 LIMIT 时默认 1000)");
+            println!("                       参数: sql, limit? (尽力检测无 LIMIT 时默认上限 1000)");
             println!();
             println!("  \x1b[1mupdate_cell\x1b[0m          更新单个单元格");
             println!(
@@ -1956,7 +1956,7 @@ fn print_exec_help() {
                 "  \x1b[1mexecute_sql\x1b[0m          Execute a validated read-only SQL query"
             );
             println!(
-                "                       Params: sql, limit? (default: 1000 when SQL has no LIMIT)"
+                "                       Params: sql, limit? (best-effort default cap of 1000 when no LIMIT is detected)"
             );
             println!();
             println!("  \x1b[1mupdate_cell\x1b[0m          Update a single cell value");
