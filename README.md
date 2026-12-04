@@ -2,6 +2,8 @@
 
 # grep-excel
 
+📄 Documentation: https://c2j.github.io/grep-excel/
+
 **grep, but for spreadsheets.** Search Excel, CSV, HTML reports, Word docs, ZIP archives — as if they were tabular text. And when you need more power, just write SQL.
 
 I spend a lot of time digging through multi-sheet Excel files and database diagnostic reports (AWR, WDR — the kind of HTML files with dozens of tables each). Searching for a keyword meant clicking through every sheet. Got tired of it. So I built this: throw any format at it, search instantly, and when you need real analysis, DuckDB is under the hood — handles millions of rows without breaking a sweat.
