@@ -34,6 +34,7 @@ Thumbs.db
 # OINK / Hugo documentation build outputs and local caches
 docs/public/
 docs/resources/
+docs/*.zip
 docs/.hugo_build.lock
 docs/.hugo_cache/
 go.work
