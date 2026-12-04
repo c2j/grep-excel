@@ -420,7 +420,7 @@ impl GrepExcelServer {
     }
 
     #[tool(
-        description = "Execute a SQL SELECT query against imported data. Only SELECT statements are allowed. Table names follow pattern: sheet_{file_id}_{sheet_idx}. Use list_files to discover tables and their schemas. Supports standard SQL plus engine-specific functions (DuckDB: ILIKE, :: casts, window functions; SQLite: LIKE, regexp())."
+        description = "Execute a validated read-only SQL query. Accepted prefixes include SELECT, WITH, and engine-specific read-only forms. Imported tables follow sheet_{file_id}_{sheet_idx}; use list_files to discover tables and schemas. DuckDB external file functions remain available, so this is not a filesystem sandbox. Supports standard SQL plus engine-specific functions (DuckDB: ILIKE, :: casts, window functions; SQLite: LIKE, regexp())."
     )]
     pub async fn execute_sql(
         &self,
@@ -446,7 +446,7 @@ impl GrepExcelServer {
     }
 
     #[tool(
-        description = "Run a SQL SELECT query and export the result rows to a new .xlsx file. Combines execute_sql + save_as for filtered exports. Note: the memory engine does not support SQL queries."
+        description = "Run a validated read-only SQL query and export the result rows to a new .xlsx file. Applies a best-effort 10,000-row default cap when no LIMIT is detected; an explicit LIMIT is honored. The memory engine does not support SQL queries."
     )]
     pub async fn export_query(
         &self,
@@ -569,7 +569,7 @@ impl GrepExcelServer {
     }
 
     #[tool(
-        description = "Get a sample of rows from a specific sheet. Uses deterministic evenly-spaced sampling."
+        description = "Get a sample of rows from a specific sheet. Memory uses deterministic evenly-spaced sampling; SQLite uses random order; DuckDB uses USING SAMPLE."
     )]
     pub async fn get_sheet_sample(
         &self,

@@ -147,11 +147,7 @@ struct Args {
     #[arg(short = 'e', long, help = "Export search results to a CSV file")]
     export: Option<PathBuf>,
 
-    #[arg(
-        short = 'x',
-        long,
-        help = "Execute a SQL SELECT query against imported data"
-    )]
+    #[arg(short = 'x', long, help = "Execute a validated read-only SQL query")]
     sql: Option<String>,
 
     #[arg(
@@ -1811,7 +1807,7 @@ fn print_exec_help() {
             println!("  \x1b[1mget_metadata\x1b[0m         获取文件详细元数据 (sheet 名、列名)");
             println!("                       参数: file_name? (文件名, 省略则返回全部)");
             println!();
-            println!("  \x1b[1mget_sheet_sample\x1b[0m     获取 sheet 的均匀采样行");
+            println!("  \x1b[1mget_sheet_sample\x1b[0m     获取 sheet 的采样行（取决于引擎）");
             println!("                       参数: file_name, sheet_name, sample_size? (默认 10)");
             println!();
             println!("  \x1b[1mget_sheet_data\x1b[0m       获取 sheet 的分页行数据");
@@ -1820,8 +1816,8 @@ fn print_exec_help() {
             println!("  \x1b[1msearch\x1b[0m               全文/精确/通配符/正则搜索");
             println!("                       参数: query, column?, sheet?, mode?, limit?, aggregate?, invert?");
             println!();
-            println!("  \x1b[1mexecute_sql\x1b[0m          执行 SQL SELECT 查询");
-            println!("                       参数: sql, limit? (默认 1000)");
+            println!("  \x1b[1mexecute_sql\x1b[0m          执行经过校验的只读 SQL 查询");
+            println!("                       参数: sql, limit? (尽力检测无 LIMIT 时默认上限 1000)");
             println!();
             println!("  \x1b[1mupdate_cell\x1b[0m          更新单个单元格");
             println!(
@@ -1942,7 +1938,7 @@ fn print_exec_help() {
             println!("                       Params: file_name? (omit for all files)");
             println!();
             println!(
-                "  \x1b[1mget_sheet_sample\x1b[0m     Get evenly-spaced sample rows from a sheet"
+                "  \x1b[1mget_sheet_sample\x1b[0m     Get sample rows from a sheet (engine-dependent)"
             );
             println!(
                 "                       Params: file_name, sheet_name, sample_size? (default: 10)"
@@ -1956,8 +1952,12 @@ fn print_exec_help() {
             );
             println!("                       Params: query, column?, sheet?, mode?, limit?, aggregate?, invert?");
             println!();
-            println!("  \x1b[1mexecute_sql\x1b[0m          Execute a SQL SELECT query");
-            println!("                       Params: sql, limit? (default: 1000)");
+            println!(
+                "  \x1b[1mexecute_sql\x1b[0m          Execute a validated read-only SQL query"
+            );
+            println!(
+                "                       Params: sql, limit? (best-effort default cap of 1000 when no LIMIT is detected)"
+            );
             println!();
             println!("  \x1b[1mupdate_cell\x1b[0m          Update a single cell value");
             println!("                       Params: file_name, sheet_name, row (0-based), column, value");

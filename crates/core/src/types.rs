@@ -29,7 +29,7 @@ pub struct SearchCondition {
     pub column: String,
     #[cfg_attr(
         feature = "mcp-server",
-        schemars(description = "Comparison operator: =, !=, ILIKE, LIKE, >, <, >=, <=")
+        schemars(description = "Comparison operator: =, ==, !=, <>, ILIKE, LIKE, >, <, >=, <=")
     )]
     pub operator: String,
     #[cfg_attr(
@@ -207,7 +207,7 @@ pub struct SearchParams {
     #[cfg_attr(
         feature = "mcp-server",
         schemars(
-            description = "Additional AND conditions. Each is {column, operator, value}. Operators: =, !=, ILIKE, LIKE, >, <, >=, <="
+            description = "Additional AND conditions. Each is {column, operator, value}. Operators: =, ==, !=, <>, ILIKE, LIKE, >, <, >=, <="
         )
     )]
     pub conditions: Option<Vec<SearchCondition>>,
@@ -216,9 +216,19 @@ pub struct SearchParams {
 #[derive(Debug, Deserialize)]
 #[cfg_attr(feature = "mcp-server", derive(schemars::JsonSchema))]
 pub struct SqlQueryParams {
-    #[cfg_attr(feature = "mcp-server", schemars(description = "SQL SELECT query"))]
+    #[cfg_attr(
+        feature = "mcp-server",
+        schemars(
+            description = "Validated read-only SQL query; DuckDB external file access is not sandboxed"
+        )
+    )]
     pub sql: String,
-    #[cfg_attr(feature = "mcp-server", schemars(description = "Max results"))]
+    #[cfg_attr(
+        feature = "mcp-server",
+        schemars(
+            description = "Best-effort maximum results cap when no LIMIT is detected (default: 1000)"
+        )
+    )]
     pub limit: Option<usize>,
 }
 
@@ -250,7 +260,7 @@ pub struct GetSheetSampleParams {
     #[cfg_attr(
         feature = "mcp-server",
         schemars(
-            description = "Number of evenly-spaced rows to sample (default: 10). Pass as a number, not a string."
+            description = "Number of rows to sample (default: 10). Memory samples evenly-spaced rows; SQLite uses random order; DuckDB uses USING SAMPLE. Pass as a number, not a string."
         )
     )]
     pub sample_size: Option<usize>,
@@ -537,7 +547,7 @@ pub struct SheetStatistics {
 pub struct ExportQueryParams {
     #[cfg_attr(
         feature = "mcp-server",
-        schemars(description = "SQL SELECT query whose result will be exported")
+        schemars(description = "Validated read-only SQL query whose result will be exported")
     )]
     pub sql: String,
     #[cfg_attr(
