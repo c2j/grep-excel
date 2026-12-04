@@ -2,6 +2,8 @@
 
 # grep-excel
 
+📄 文档站点：https://c2j.github.io/grep-excel/（含离线包 grep-excel-docs-offline.zip 下载）
+
 **给表格文件用的 grep。** 把 Excel、CSV、HTML 报告、Word 文档、ZIP 压缩包当成表格文本搜。需要的时候，直接上 SQL。
 
 我平时经常要看多个sheet的excel文件、数据库诊断报告（AWR、WDR 之类的 HTML 文件），一份文件/报告里几十张表，想搜个关键词得一个个点开。Excel 搜多了也烦。后来干脆写了这个工具：不管什么格式，丢进去就能搜，还能用 SQL 做分析——DuckDB 在底下扛着，几百万行也不卡。

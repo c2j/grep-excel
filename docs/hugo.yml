@@ -23,6 +23,10 @@ languages:
           name: Releases
           pageRef: /release
           weight: 20
+        - identifier: offline-docs
+          name: Offline docs
+          url: https://c2j.github.io/grep-excel/grep-excel-docs-offline.zip
+          weight: 30
   zh:
     label: 简体中文
     locale: zh-CN
@@ -43,6 +47,10 @@ languages:
           name: 版本
           pageRef: /release
           weight: 20
+        - identifier: offline-docs
+          name: 离线包
+          url: https://c2j.github.io/grep-excel/grep-excel-docs-offline.zip
+          weight: 30
 
 markup:
   goldmark:

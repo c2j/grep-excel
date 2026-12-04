@@ -52,6 +52,9 @@ jobs:
       - name: Configure GitHub Pages
         id: pages
         if: github.ref == 'refs/heads/main'
+        # Pages is enabled only after the first successful main deploy; until
+        # then configure-pages fails on repos where it is not yet enabled.
+        continue-on-error: true
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Install Hugo
@@ -74,6 +77,11 @@ jobs:
           hugo --cleanDestinationDir --gc --minify --environment production \
             --printPathWarnings --panicOnWarning \
             --baseURL "$PAGES_BASE_URL"
+
+      - name: Build offline bundle
+        run: python3 scripts/build_offline.py --public-dir public --zip-name "$ZIPTAG-docs-offline.zip" --site-prefix "$ZIPTAG"
+        env:
+          ZIPTAG: ${{ github.event.repository.name }}
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
