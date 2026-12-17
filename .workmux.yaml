@@ -43,10 +43,10 @@ files:
     - .cargo/config.toml  # 共享 cargo 配置（如国内镜像、target-dir 覆盖）
   # 忽略：不复制也不链接（减少无关文件）
   ignore:
-    - .git
-    - *.duckdb
-    - *.wal
-    - /tmp
+    - ".git"
+    - "*.duckdb"
+    - "*.wal"
+    - "/tmp"
 
 # === tmux 窗口布局 ===
 # 每个 worktree 创建后，自动分割为 3 个 pane：
@@ -61,7 +61,7 @@ panes:
   - command: $EDITOR
     split: vertical
     focus: true
-    size: "60%"
+    percentage: 60
 
   # Pane 2: 持续编译 & 测试（cargo watch 如果装了的话，否则手动）
   - command: |
@@ -72,11 +72,11 @@ panes:
         bash
       fi
     split: horizontal
-    size: "50%"
+    percentage: 50
 
   # Pane 3: 交互式 shell（跑 CLI、MCP、TUI 测试）
   - command: bash
-    size: "30%"
+    percentage: 30
 
 # === Agent 配置（AI 辅助编程） ===
 # 如果你用 Claude Code / claude 等 Agent，可在此配置
