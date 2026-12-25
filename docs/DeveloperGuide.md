@@ -81,6 +81,7 @@ grep-excel uses a layered architecture with the `SearchEngine` trait at its core
 | `excel.rs` | Dispatches by extension: `csv` → CSV parser; `html`/`htm` → `html_table`; `txt`/`md`/`markdown` → `text_table`; everything else → calamine Excel |
 | `html_table.rs` | Extracts all `<table>` elements from HTML; table names derived from id/caption/preceding heading |
 | `text_table.rs` | Markdown pipe tables, dash-separated tables, alignment-heuristic tables |
+| `sqlite_table.rs` | SQLite database input (`sqlite-input` feature): each user table/view becomes a sheet; `COUNT(*)` metadata path; named bilingual errors for mislabeled/corrupt/locked/empty databases |
 | `excel::read_file_auto_encoding` | UTF-8 → HTML meta charset → CJK fallback encodings → lossy UTF-8 |
 
 ---

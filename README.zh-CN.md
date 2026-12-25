@@ -12,7 +12,7 @@
 
 - **搜表格像搜文本一样简单。** 全文搜索、精确匹配、通配符、正则都行。`grep_excel data.xlsx -q "关键词"` 就完了。
 - **SQL 直接查。** 导入的表格就是数据库表，JOIN、GROUP BY、窗口函数随便用。DuckDB 引擎，分析型的 SQL 比 SQLite 强不少。
-- **格式通吃。** Excel / CSV / TSV / HTML / Markdown / Word / PowerPoint / DBF / XML / PDF / Parquet 全都认。ZIP 和 tar.gz 压缩包直接丢进来，里面的表格文件自动解出来。
+- **格式通吃。** Excel / CSV / TSV / HTML / Markdown / Word / PowerPoint / DBF / SQLite / XML / PDF / Parquet 全都认。ZIP 和 tar.gz 压缩包直接丢进来，里面的表格文件自动解出来。
 - **TUI 终端界面。** 不习惯命令行的可以用键盘操作，导入自动浏览、Tab 分页、详情面板、平铺/表格视图切换都有。
 - **MCP 接入 AI 助手。** 起个 `--mcp` 就能让 Claude、Cursor 直接操作表格——搜索、统计、改数据、导出都行。
 - **中文友好。** 根据系统语言自动切中英文。编码检测做了 CJK 回退，GBK 的文件不用手动转码。
@@ -162,6 +162,7 @@ grep_excel --mcp
 | XML 数据 | `.xml` | ✅ |
 | PDF | `.pdf` | ❌ 只读 |
 | Parquet | `.parquet` | ❌ 只读 |
+| SQLite 数据库 | `.sqlite` `.sqlite3` `.db` `.db3` | ❌ 只读 |
 | ZIP / TAR 压缩包 | `.zip` `.tar.gz` 等 | — 自动解压 |
 
 ## 更多

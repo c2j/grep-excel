@@ -1106,6 +1106,7 @@ pub fn help_full_text() -> String {
                      .html  .htm                         (HTML 表格, 自动检测编码)\n\
                      .txt   .md   .markdown              (文本/Markdown 表格)\n\
                      .dbf                                (dBase 数据库)\n\
+                     .sqlite  .sqlite3  .db  .db3       (SQLite 数据库, 只读)\n\
                      .xml                                (XML 数据)\n\
                       .docx  .pptx                        (Word/PowerPoint 表格, 只读)\n\
                       .parquet                         (Parquet 列式存储，只读)\n\
@@ -1182,6 +1183,7 @@ pub fn help_full_text() -> String {
                      .html  .htm                        (HTML tables, auto-detect encoding)\n\
                      .txt   .md   .markdown             (Text / Markdown tables)\n\
                      .dbf                               (dBase database)\n\
+                     .sqlite  .sqlite3  .db  .db3      (SQLite database, read-only)\n\
                      .xml                               (XML data)\n\
                       .docx  .pptx                       (Word/PowerPoint tables, read-only)\n\
                       .parquet                         (Parquet columnar format, read-only)\n\
@@ -1734,5 +1736,73 @@ pub fn parquet_repair_not_supported() -> &'static str {
     match current() {
         Lang::Zh => "Parquet 文件不支持 --repair（仅 xlsx 支持）。",
         Lang::En => "--repair is not supported for Parquet files (xlsx only).",
+    }
+}
+
+// ─────────────────────────────────────────────────────────────
+// SQLite input
+// ─────────────────────────────────────────────────────────────
+
+pub fn sqlite_not_enabled() -> &'static str {
+    match current() {
+        Lang::Zh => "SQLite 输入支持未启用。请使用 --features sqlite-input 重新编译以启用 .sqlite/.db 文件读取。",
+        Lang::En => "SQLite input support is not enabled. Rebuild with --features sqlite-input to enable reading .sqlite/.db files.",
+    }
+}
+
+pub fn sqlite_not_sqlite(path: &str) -> String {
+    match current() {
+        Lang::Zh => format!("文件 '{}' 不是 SQLite 3 数据库（文件头 16 字节不匹配 'SQLite format 3'）。可能是误标扩展名的其他格式或加密数据库。", path),
+        Lang::En => format!("File '{}' is not a SQLite 3 database (16-byte header does not match 'SQLite format 3'). It may be a mislabeled file or an encrypted database.", path),
+    }
+}
+
+pub fn sqlite_open_failed(path: &str, err: &str) -> String {
+    match current() {
+        Lang::Zh => format!("无法打开 SQLite 数据库 '{}': {}", path, err),
+        Lang::En => format!("Failed to open SQLite database '{}': {}", path, err),
+    }
+}
+
+pub fn sqlite_locked(path: &str) -> String {
+    match current() {
+        Lang::Zh => format!(
+            "SQLite 数据库 '{}' 被占用（锁）。请关闭占用它的程序后重试。",
+            path
+        ),
+        Lang::En => format!(
+            "SQLite database '{}' is locked or busy. Close the program using it and retry.",
+            path
+        ),
+    }
+}
+
+pub fn sqlite_corrupt(path: &str, detail: &str) -> String {
+    match current() {
+        Lang::Zh => format!(
+            "SQLite 数据库 '{}' 读取失败（可能已损坏）: {}",
+            path, detail
+        ),
+        Lang::En => format!(
+            "Failed to read SQLite database '{}' (it may be corrupt): {}",
+            path, detail
+        ),
+    }
+}
+
+pub fn sqlite_empty_db(path: &str) -> String {
+    match current() {
+        Lang::Zh => format!("SQLite 数据库 '{}' 不包含任何用户表或视图。", path),
+        Lang::En => format!(
+            "SQLite database '{}' does not contain any user tables or views.",
+            path
+        ),
+    }
+}
+
+pub fn sqlite_invalid_utf8(table: &str, column: &str, row: usize) -> String {
+    match current() {
+        Lang::Zh => format!("表 '{}' 列 '{}' 第 {} 行的 TEXT 值不是合法 UTF-8，已拒绝解析。请用 sqlite3 CLI 导出后排查。", table, column, row),
+        Lang::En => format!("TEXT value at table '{}', column '{}', row {} is not valid UTF-8; parsing rejected. Export it with the sqlite3 CLI to investigate.", table, column, row),
     }
 }

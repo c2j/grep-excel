@@ -74,6 +74,7 @@ cargo build --release --features full
 | `.txt` | 纯文本表格（按章节、短横线分隔或列对齐启发式提取） |
 | `.md` / `.markdown` | GFM Markdown 管道表（`\| col \|`） |
 | `.dbf` | dBase 数据库文件 |
+| `.sqlite` / `.sqlite3` / `.db` / `.db3` | SQLite 数据库；每张用户表/视图导入为一个 sheet（内部 `sqlite_%` 表与虚拟表影子表不导入）；**只读**，不支持编辑 |
 | `.xml` | XML 数据文件（扁平约定：根元素下重复的同名子元素作为行，其子标签作为列） |
 | `.docx` | Word 文档；从 word/document.xml 提取表格，sheet 名取自表格前的标题段落，合并单元格自动前向填充；**只读**，不支持编辑 |
 | `.pptx` | PowerPoint 演示文稿；每页幻灯片的表格导入为一个 sheet，合并单元格自动填充；**只读**，不支持编辑 |
@@ -101,6 +102,10 @@ grep_excel slides.pptx -t
 # dBase / XML 数据文件
 grep_excel legacy.dbf -q "Smith"
 grep_excel data.xml -x "SELECT * FROM data LIMIT 10"
+
+# SQLite 数据库：用户表与视图各为一个 sheet
+grep_excel legacy.db -q "Smith"
+grep_excel data.sqlite3 -x "SELECT * FROM albums LIMIT 10"
 ```
 
 > 运行 `grep_excel --help` 可查看与当前版本一致的格式列表与选项说明（中英文随 `LANG` 自动切换）。
@@ -205,7 +210,7 @@ grep_excel --as csv access.log --as excel dump.dat -t
 grep_excel --as tsv exported_data -q "关键词"
 ```
 
-可选值：`csv`、`tsv`、`html`、`txt`、`md`、`dbf`、`xml`、`excel`、`docx`、`pptx`。
+可选值：`csv`、`tsv`、`html`、`txt`、`md`、`dbf`、`sqlite`、`xml`、`excel`、`docx`、`pptx`、`pdf`、`parquet`。
 
 ---
 
@@ -871,7 +876,7 @@ data	Sheet1	张三	工程部
 
 ### Q: 支持哪些文件格式？
 
-A: `.xlsx`、`.xls`、`.xlsm`、`.xlsb`、`.ods`、`.csv`、`.tsv`/`.tab`、`.html`/`.htm`、`.txt`、`.md`/`.markdown`、`.dbf`、`.xml`、`.docx`、`.pptx`，以及 `.zip`、`.tar` 系列归档和 `.zip.001` 分卷压缩包。HTML 与文本文件会自动检测编码；扩展名缺失或误导时可用 `--as` 强制指定格式；详见 [支持的文件格式](#支持的文件格式)。
+A: `.xlsx`、`.xls`、`.xlsm`、`.xlsb`、`.ods`、`.csv`、`.tsv`/`.tab`、`.html`/`.htm`、`.txt`、`.md`/`.markdown`、`.dbf`、`.sqlite`/`.sqlite3`/`.db`/`.db3`、`.xml`、`.docx`、`.pptx`，以及 `.zip`、`.tar` 系列归档和 `.zip.001` 分卷压缩包。HTML 与文本文件会自动检测编码；扩展名缺失或误导时可用 `--as` 强制指定格式；详见 [支持的文件格式](#支持的文件格式)。
 
 ### Q: 如何加速大文件搜索？
 

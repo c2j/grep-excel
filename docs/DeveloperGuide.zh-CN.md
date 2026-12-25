@@ -80,6 +80,7 @@ grep-excel 采用分层架构，核心抽象是 `SearchEngine` trait：
 | `excel.rs` | 按扩展名分发：`csv` → CSV；`html`/`htm` → `html_table`；`txt`/`md`/`markdown` → `text_table`；其余 → calamine Excel |
 | `html_table.rs` | 从 HTML 提取全部 `<table>`，表名来自 id/caption/前置标题 |
 | `text_table.rs` | Markdown 管道表、短横线分隔表、对齐启发式表 |
+| `sqlite_table.rs` | SQLite 数据库输入（`sqlite-input` feature）：每张用户表/视图导入为一个 sheet；`COUNT(*)` 元数据路径；误标/损坏/加锁/空库等场景给出具名双语错误 |
 | `excel::read_file_auto_encoding` | UTF-8 → HTML meta charset → CJK 常见编码 → lossy UTF-8 |
 
 ---
