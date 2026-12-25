@@ -47,14 +47,29 @@ const USER_OBJECTS_SQL: &str = "SELECT name, type, sql FROM sqlite_master \
 /// failure. Used for error classification only — extension-based dispatch is
 /// unchanged.
 #[cfg(feature = "sqlite-input")]
-fn is_sqlite_file(path: &Path) -> bool {
+enum HeaderProbe {
+    /// Valid SQLite 3 header.
+    IsSqlite,
+    /// Readable file whose header is not `SQLite format 3\0`.
+    NotSqlite,
+    /// The file could not be read at all (missing, permission denied, ...).
+    /// An IO problem is classified separately so it is not misreported as a
+    /// format error (design §5: missing/unreadable → `sqlite_open_failed`).
+    IoError(std::io::Error),
+}
+
+#[cfg(feature = "sqlite-input")]
+fn probe_sqlite_header(path: &Path) -> HeaderProbe {
     use std::io::Read;
-    match std::fs::File::open(path) {
-        Ok(mut file) => {
-            let mut header = [0u8; 16];
-            file.read_exact(&mut header).is_ok() && header == *SQLITE_MAGIC
-        }
-        Err(_) => false,
+    let mut file = match std::fs::File::open(path) {
+        Ok(file) => file,
+        Err(e) => return HeaderProbe::IoError(e),
+    };
+    let mut header = [0u8; 16];
+    match file.read_exact(&mut header) {
+        Ok(()) if header == *SQLITE_MAGIC => HeaderProbe::IsSqlite,
+        Ok(()) => HeaderProbe::NotSqlite,
+        Err(e) => HeaderProbe::IoError(e),
     }
 }
 
@@ -119,18 +134,29 @@ fn map_sqlite_err(path: &Path, err: rusqlite::Error) -> anyhow::Error {
 /// Open the database read-only, after verifying the file header.
 ///
 /// Read-only means the source file is never modified (no `-wal`/`-shm`
-/// side effects beyond what reading requires) and no busy timeout is
-/// installed, so a locked database fails fast with a named error.
+/// side effects beyond what reading requires), and the busy timeout is
+/// forced to ZERO: rusqlite installs a 5000 ms busy timeout on every open
+/// (`inner_connection.rs`), but the contract here is fail-fast — a locked
+/// database reports the named error immediately instead of blocking the CLI.
 #[cfg(feature = "sqlite-input")]
 fn open_read_only(path: &Path) -> anyhow::Result<Connection> {
-    if !is_sqlite_file(path) {
-        anyhow::bail!(
+    match probe_sqlite_header(path) {
+        HeaderProbe::IoError(e) => anyhow::bail!(
+            "{}",
+            crate::i18n::sqlite_open_failed(path.display().to_string().as_str(), &e.to_string())
+        ),
+        HeaderProbe::NotSqlite => anyhow::bail!(
             "{}",
             crate::i18n::sqlite_not_sqlite(path.display().to_string().as_str())
-        );
+        ),
+        HeaderProbe::IsSqlite => {}
     }
     let flags = rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY;
-    rusqlite::Connection::open_with_flags(path, flags).map_err(|e| map_open_err(path, e))
+    let conn =
+        rusqlite::Connection::open_with_flags(path, flags).map_err(|e| map_open_err(path, e))?;
+    conn.busy_timeout(std::time::Duration::ZERO)
+        .map_err(|e| map_open_err(path, e))?;
+    Ok(conn)
 }
 
 /// List user tables and views in creation order.
@@ -325,6 +351,14 @@ pub fn parse_sqlite_metadata(path: &Path) -> anyhow::Result<Vec<SheetMetadata>> 
             headers,
             row_count: count.max(0) as usize,
         });
+    }
+    if metas.is_empty() {
+        // Every object was 0-column — report the same named error as the full
+        // parse instead of an empty list (parity between the two paths).
+        anyhow::bail!(
+            "{}",
+            crate::i18n::sqlite_empty_db(path.display().to_string().as_str())
+        );
     }
     Ok(metas)
 }

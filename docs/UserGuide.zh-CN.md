@@ -210,7 +210,7 @@ grep_excel --as csv access.log --as excel dump.dat -t
 grep_excel --as tsv exported_data -q "关键词"
 ```
 
-可选值：`csv`、`tsv`、`html`、`txt`、`md`、`dbf`、`sqlite`、`xml`、`excel`、`docx`、`pptx`。
+可选值：`csv`、`tsv`、`html`、`txt`、`md`、`dbf`、`sqlite`、`xml`、`excel`、`docx`、`pptx`、`pdf`、`parquet`。
 
 ---
 

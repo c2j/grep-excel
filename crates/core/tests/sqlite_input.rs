@@ -233,13 +233,21 @@ fn sqlite_locked_db_named_error() {
         .execute_batch("BEGIN EXCLUSIVE; INSERT INTO albums VALUES (9, 'held', 2000);")
         .expect("exclusive transaction");
     // While the exclusive lock is held, parsing fails fast with the named
-    // locked error (no busy timeout).
+    // locked error. rusqlite installs a 5000 ms busy timeout on every open;
+    // the contract forces it to ZERO, so the named error must arrive well
+    // within the default wait (regression guard for the fail-fast behavior).
+    let start = std::time::Instant::now();
     let err = parse_sqlite_as(&db).expect_err("locked db must error");
+    let elapsed = start.elapsed();
     let msg = err.to_string();
     assert!(msg.contains(&db.display().to_string()), "named path: {msg}");
     assert!(
         msg.contains("锁") || msg.contains("locked") || msg.contains("busy"),
         "locked error: {msg}"
+    );
+    assert!(
+        elapsed < std::time::Duration::from_secs(2),
+        "locked db must fail fast (busy_timeout ZERO), took {elapsed:?}"
     );
     // Releasing the holder rolls the uncommitted insert back; parsing works.
     drop(holder);
@@ -328,4 +336,155 @@ fn sqlite_quoted_and_special_names_roundtrip() {
     assert_eq!(sheets[0].name, "order details");
     assert_eq!(sheets[0].headers, vec!["col\"1", "val"]);
     assert_eq!(sheets[0].rows[0], vec!["1", "x"]);
+}
+
+// ── F3: IO failures are named as open failures, not format errors ──────────
+
+#[test]
+fn sqlite_missing_file_reports_open_failed_not_format_error() {
+    let (_dir, db) = tmp_dir("does_not_exist.db");
+    let err = parse_sqlite_as(&db).expect_err("missing file must error");
+    let msg = err.to_string();
+    assert!(
+        msg.contains("打开") || msg.contains("open"),
+        "open-failed wording: {msg}"
+    );
+    assert!(
+        !msg.contains("SQLite format 3"),
+        "missing file must not be misreported as a format error: {msg}"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn sqlite_unreadable_file_reports_open_failed() {
+    use std::os::unix::fs::PermissionsExt;
+    let (_dir, db) = single_table_db("noperm.db");
+    std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o000)).expect("chmod");
+    match parse_sqlite_as(&db) {
+        Err(e) => {
+            let msg = e.to_string();
+            assert!(
+                msg.contains("打开") || msg.contains("open"),
+                "open-failed wording: {msg}"
+            );
+            assert!(
+                !msg.contains("SQLite format 3"),
+                "unreadable file must not be misreported as a format error: {msg}"
+            );
+        }
+        // Running as root ignores permission bits; the probe is void there.
+        Ok(_) => {}
+    }
+    let _ = std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o644));
+}
+
+// ── F4: regression locks for R2 (shadow tables / virtual tables) ──────────
+
+#[test]
+fn sqlite_fts5_shadow_tables_skipped_and_vtab_imported() {
+    let (_dir, db) = tmp_dir("fts.db");
+    write_db(
+        &db,
+        &[
+            "CREATE TABLE regular (note TEXT);",
+            "INSERT INTO regular VALUES ('plain row');",
+            // Bundled rusqlite compiles with SQLITE_ENABLE_FTS5. FTS5 creates
+            // five shadow tables (docs_data/_idx/_content/_docsize/_config).
+            "CREATE VIRTUAL TABLE docs USING fts5(title);",
+            "INSERT INTO docs (title) VALUES ('searchable document text');",
+        ],
+    );
+    let sheets = parse_sqlite_as(&db).expect("parse");
+    let names: Vec<&str> = sheets.iter().map(|s| s.name.as_str()).collect();
+    assert_eq!(
+        sheets.len(),
+        2,
+        "vtab imported, shadow tables skipped: {names:?}"
+    );
+    assert!(names.contains(&"docs"), "virtual table imported: {names:?}");
+    assert!(names.contains(&"regular"));
+    for shadow in [
+        "docs_data",
+        "docs_idx",
+        "docs_content",
+        "docs_docsize",
+        "docs_config",
+    ] {
+        assert!(!names.contains(&shadow), "shadow table skipped: {names:?}");
+    }
+    // The virtual table's content is reachable through the normal pipeline.
+    let docs = sheets
+        .iter()
+        .find(|s| s.name == "docs")
+        .expect("docs sheet");
+    assert!(docs
+        .rows
+        .iter()
+        .any(|row| row.iter().any(|c| c.contains("searchable document text"))));
+}
+
+// ── F4: regression lock for R3 (0-row objects → headers-only sheets) ──────
+
+#[test]
+fn sqlite_zero_row_table_returns_headers_only() {
+    let (_dir, db) = tmp_dir("zero_rows.db");
+    write_db(
+        &db,
+        &[
+            "CREATE TABLE empty_t (id INTEGER, label TEXT);",
+            "CREATE TABLE has_data (v INTEGER);",
+            "INSERT INTO has_data VALUES (42);",
+        ],
+    );
+    let sheets = parse_sqlite_as(&db).expect("parse");
+    assert_eq!(sheets.len(), 2);
+    let empty = sheets
+        .iter()
+        .find(|s| s.name == "empty_t")
+        .expect("0-row table keeps its sheet");
+    assert_eq!(empty.headers, vec!["id", "label"]);
+    assert!(
+        empty.rows.is_empty(),
+        "headers-only, no rows: {:?}",
+        empty.rows
+    );
+}
+
+#[test]
+fn sqlite_all_zero_row_db_parses_without_error() {
+    let (_dir, db) = tmp_dir("all_zero.db");
+    write_db(&db, &["CREATE TABLE only_empty (a INTEGER, b TEXT);"]);
+    // R3: no error for a database whose only table has zero rows —
+    // only zero user objects produce sqlite_empty_db.
+    let sheets = parse_sqlite_as(&db).expect("all-0-row db parses");
+    assert_eq!(sheets.len(), 1);
+    assert_eq!(sheets[0].headers, vec!["a", "b"]);
+    assert!(sheets[0].rows.is_empty());
+}
+
+// ── F4: regression lock for the `sqlite\_%` LIKE ESCAPE ───────────────────
+
+#[test]
+fn sqlite_sqlite_prefix_lookalike_not_excluded() {
+    let (_dir, db) = tmp_dir("lookalike.db");
+    write_db(
+        &db,
+        &[
+            // Only the literal `sqlite_` prefix is reserved by SQLite, so
+            // this name is creatable. An unescaped `sqlite_%` LIKE pattern
+            // would swallow it (`sqlite` + any 1 char + anything); the
+            // ESCAPEd pattern in USER_OBJECTS_SQL must keep it.
+            "CREATE TABLE sqliteX_lookalike (a INTEGER);",
+            "INSERT INTO sqliteX_lookalike VALUES (7);",
+        ],
+    );
+    let sheets = parse_sqlite_as(&db).expect("parse");
+    assert_eq!(
+        sheets.len(),
+        1,
+        "lookalike table must not be excluded by the internal-name filter: {sheets:?}"
+    );
+    assert_eq!(sheets[0].name, "sqliteX_lookalike");
+    assert_eq!(sheets[0].rows[0][0], "7");
 }

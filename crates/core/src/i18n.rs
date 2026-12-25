@@ -1106,6 +1106,7 @@ pub fn help_full_text() -> String {
                      .html  .htm                         (HTML 表格, 自动检测编码)\n\
                      .txt   .md   .markdown              (文本/Markdown 表格)\n\
                      .dbf                                (dBase 数据库)\n\
+                     .sqlite  .sqlite3  .db  .db3       (SQLite 数据库, 只读)\n\
                      .xml                                (XML 数据)\n\
                       .docx  .pptx                        (Word/PowerPoint 表格, 只读)\n\
                       .parquet                         (Parquet 列式存储，只读)\n\
@@ -1182,6 +1183,7 @@ pub fn help_full_text() -> String {
                      .html  .htm                        (HTML tables, auto-detect encoding)\n\
                      .txt   .md   .markdown             (Text / Markdown tables)\n\
                      .dbf                               (dBase database)\n\
+                     .sqlite  .sqlite3  .db  .db3      (SQLite database, read-only)\n\
                      .xml                               (XML data)\n\
                       .docx  .pptx                       (Word/PowerPoint tables, read-only)\n\
                       .parquet                         (Parquet columnar format, read-only)\n\
