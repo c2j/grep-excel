@@ -1747,3 +1747,60 @@ pub fn sqlite_not_enabled() -> &'static str {
         Lang::En => "SQLite input support is not enabled. Rebuild with --features sqlite-input to enable reading .sqlite/.db files.",
     }
 }
+
+pub fn sqlite_not_sqlite(path: &str) -> String {
+    match current() {
+        Lang::Zh => format!("文件 '{}' 不是 SQLite 3 数据库（文件头 16 字节不匹配 'SQLite format 3'）。可能是误标扩展名的其他格式或加密数据库。", path),
+        Lang::En => format!("File '{}' is not a SQLite 3 database (16-byte header does not match 'SQLite format 3'). It may be a mislabeled file or an encrypted database.", path),
+    }
+}
+
+pub fn sqlite_open_failed(path: &str, err: &str) -> String {
+    match current() {
+        Lang::Zh => format!("无法打开 SQLite 数据库 '{}': {}", path, err),
+        Lang::En => format!("Failed to open SQLite database '{}': {}", path, err),
+    }
+}
+
+pub fn sqlite_locked(path: &str) -> String {
+    match current() {
+        Lang::Zh => format!(
+            "SQLite 数据库 '{}' 被占用（锁）。请关闭占用它的程序后重试。",
+            path
+        ),
+        Lang::En => format!(
+            "SQLite database '{}' is locked or busy. Close the program using it and retry.",
+            path
+        ),
+    }
+}
+
+pub fn sqlite_corrupt(path: &str, detail: &str) -> String {
+    match current() {
+        Lang::Zh => format!(
+            "SQLite 数据库 '{}' 读取失败（可能已损坏）: {}",
+            path, detail
+        ),
+        Lang::En => format!(
+            "Failed to read SQLite database '{}' (it may be corrupt): {}",
+            path, detail
+        ),
+    }
+}
+
+pub fn sqlite_empty_db(path: &str) -> String {
+    match current() {
+        Lang::Zh => format!("SQLite 数据库 '{}' 不包含任何用户表或视图。", path),
+        Lang::En => format!(
+            "SQLite database '{}' does not contain any user tables or views.",
+            path
+        ),
+    }
+}
+
+pub fn sqlite_invalid_utf8(table: &str, column: &str, row: usize) -> String {
+    match current() {
+        Lang::Zh => format!("表 '{}' 列 '{}' 第 {} 行的 TEXT 值不是合法 UTF-8，已拒绝解析。请用 sqlite3 CLI 导出后排查。", table, column, row),
+        Lang::En => format!("TEXT value at table '{}', column '{}', row {} is not valid UTF-8; parsing rejected. Export it with the sqlite3 CLI to investigate.", table, column, row),
+    }
+}
