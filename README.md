@@ -12,7 +12,7 @@ I spend a lot of time digging through multi-sheet Excel files and database diagn
 
 - **Search spreadsheets like text.** Fulltext, exact match, wildcard, regex — `grep_excel data.xlsx -q "keyword"` and you're done.
 - **SQL straight on your data.** Imported tables become database tables. JOINs, GROUP BY, window functions — whatever you need. DuckDB engine, way more analytical firepower than SQLite.
-- **Eats every format.** Excel / CSV / TSV / HTML / Markdown / Word / PowerPoint / DBF / XML / PDF / Parquet — it knows them all. ZIP and tar.gz archives? Drop them in, tables get extracted automatically.
+- **Eats every format.** Excel / CSV / TSV / HTML / Markdown / Word / PowerPoint / DBF / SQLite / XML / PDF / Parquet — it knows them all. ZIP and tar.gz archives? Drop them in, tables get extracted automatically.
 - **TUI for keyboard people.** Import and auto-browse, tabbed results, detail panel, flat/table views. No mouse required.
 - **MCP for AI assistants.** Fire up `--mcp` and let Claude or Cursor search, analyze, edit, and export your data directly.
 - **Chinese-friendly.** Auto-detects language from your system locale. Handles GBK-encoded files with CJK fallback — no manual transcoding needed.
@@ -162,6 +162,7 @@ Now Claude or Cursor can search, analyze, edit cells, and export — directly fr
 | XML data | `.xml` | ✅ |
 | PDF | `.pdf` | ❌ read-only |
 | Parquet | `.parquet` | ❌ read-only |
+| SQLite database | `.sqlite` `.sqlite3` `.db` `.db3` | ❌ read-only |
 | ZIP / TAR archives | `.zip` `.tar.gz` etc. | — auto-extracted |
 
 ## More

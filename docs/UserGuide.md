@@ -75,6 +75,7 @@ The binary is placed at `target/release/grep_excel`.
 | `.txt` | Plain-text tables (extracted via section / dash-separator / column-alignment heuristics) |
 | `.md` / `.markdown` | GFM Markdown pipe tables (`\| col \|`) |
 | `.dbf` | dBase database files |
+| `.sqlite` / `.sqlite3` / `.db` / `.db3` | SQLite databases; each user table/view is imported as a sheet (internal `sqlite_%` tables and virtual-table shadow tables are excluded); **read-only**, no editing |
 | `.xml` | XML data files (flat convention: repeated sibling elements under the root become rows; their child tags become columns) |
 | `.docx` | Word documents; tables extracted from `word/document.xml`, sheet names derived from the heading paragraph preceding each table, merged cells forward-filled automatically; **read-only**, no editing |
 | `.pptx` | PowerPoint presentations; each slide's tables are imported as a sheet, merged cells auto-filled; **read-only**, no editing |
@@ -102,6 +103,10 @@ grep_excel slides.pptx -t
 # dBase / XML data files
 grep_excel legacy.dbf -q "Smith"
 grep_excel data.xml -x "SELECT * FROM data LIMIT 10"
+
+# SQLite database: user tables and views each become a sheet
+grep_excel legacy.db -q "Smith"
+grep_excel data.sqlite3 -x "SELECT * FROM albums LIMIT 10"
 ```
 
 > Run `grep_excel --help` to see the format list and option descriptions for your installed version (the output switches between Chinese and English based on your `LANG` setting).
@@ -206,7 +211,7 @@ grep_excel --as csv access.log --as excel dump.dat -t
 grep_excel --as tsv exported_data -q "关键词"
 ```
 
-Valid values: `csv`, `tsv`, `html`, `txt`, `md`, `dbf`, `xml`, `excel`, `docx`, `pptx`, `pdf`, `parquet`.
+Valid values: `csv`, `tsv`, `html`, `txt`, `md`, `dbf`, `sqlite`, `xml`, `excel`, `docx`, `pptx`, `pdf`, `parquet`.
 
 ---
 
@@ -893,7 +898,7 @@ data	Sheet1	张三	工程部
 
 ### Q: What file formats are supported?
 
-A: `.xlsx`, `.xls`, `.xlsm`, `.xlsb`, `.ods`, `.csv`, `.tsv`/`.tab`, `.html`/`.htm`, `.txt`, `.md`/`.markdown`, `.dbf`, `.xml`, `.docx`, `.pptx`, plus `.zip` / `.tar` archive families and `.zip.001` split archives. HTML and text files have encoding auto-detected; when an extension is missing or misleading, use `--as` to force a format. See [Supported File Formats](#supported-file-formats) for the full list.
+A: `.xlsx`, `.xls`, `.xlsm`, `.xlsb`, `.ods`, `.csv`, `.tsv`/`.tab`, `.html`/`.htm`, `.txt`, `.md`/`.markdown`, `.dbf`, `.sqlite`/`.sqlite3`/`.db`/`.db3`, `.xml`, `.docx`, `.pptx`, plus `.zip` / `.tar` archive families and `.zip.001` split archives. HTML and text files have encoding auto-detected; when an extension is missing or misleading, use `--as` to force a format. See [Supported File Formats](#supported-file-formats) for the full list.
 
 ### Q: How do I speed up searching large files?
 

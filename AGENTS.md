@@ -13,7 +13,7 @@ Dependency direction: `cli → core`, `desktop → core`. Never reverse.
 ## Build / test gotchas (read before running anything)
 
 - **`cargo build` or `cargo test` at the workspace root builds ALL members**, including `grep-excel-desktop` whose default feature is `engine-duckdb` — that compiles the DuckDB C++ library (10–30 min) and needs Tauri/webkit system libs on Linux. For CLI work always scope: `cargo build -p grep-excel`, `cargo test -p grep-excel-core`.
-- CLI default features = `engine-memory` + `file-dialog` (fast, no DuckDB). `full` = memory + file-dialog + mcp-server + share-url + archive-support + pdf-support + parquet-support — **still no DuckDB**. Release binaries use `--no-default-features --features file-dialog,engine-duckdb,mcp-server,share-url,pdf-support` (see `.github/workflows/release.yml`).
+- CLI default features = `engine-memory` + `file-dialog` (fast, no DuckDB). `full` = memory + file-dialog + mcp-server + share-url + archive-support + pdf-support + parquet-support + sqlite-input — **still no DuckDB**. Release binaries use `--no-default-features --features file-dialog,engine-duckdb,mcp-server,share-url,pdf-support` (see `.github/workflows/release.yml`).
 - Set `DUCKDB_DOWNLOAD_LIB=1` to download prebuilt DuckDB instead of compiling (works for `engine-duckdb`). `duckdb-bundled` always compiles from source. Avoid `cargo clippy --all-features` — it pulls `duckdb-bundled` + `gui`; prefer `cargo clippy -p grep-excel --features full -- -D warnings`.
 - Engine is chosen at **compile time** via features; runtime `DefaultEngine` priority: DuckDB > SQLite > Memory.
 
@@ -21,7 +21,7 @@ Typical verification loop:
 ```bash
 cargo fmt
 cargo clippy -p grep-excel --features full -- -D warnings
-cargo test -p grep-excel-core --features pdf-support,parquet-support,archive-support  # core tests, no duckdb
+cargo test -p grep-excel-core --features pdf-support,parquet-support,archive-support,sqlite-input  # core tests, no duckdb
 cargo test -p grep-excel --features full         # cli + REPL unit tests
 cargo test -p grep-excel-core --test regress     # one test file
 cargo test -p grep-excel-core regress_html_fragment   # single test

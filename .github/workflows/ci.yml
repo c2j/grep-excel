@@ -26,6 +26,6 @@ jobs:
         run: cargo clippy -p grep-excel --features full -- -D warnings
       # Optional format features (no DuckDB). Default core features skip pdf/parquet tests.
       - name: test core
-        run: cargo test -p grep-excel-core --features pdf-support,parquet-support,archive-support
+        run: cargo test -p grep-excel-core --features pdf-support,parquet-support,archive-support,sqlite-input
       - name: test cli
         run: cargo test -p grep-excel --features full
