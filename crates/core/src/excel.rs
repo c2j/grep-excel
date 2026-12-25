@@ -1,6 +1,7 @@
 use crate::format::FileFormat;
 use crate::parquet_table::parse_parquet;
 use crate::pdf_table::parse_pdf;
+use crate::sqlite_table::{parse_sqlite, parse_sqlite_metadata};
 use anyhow::Result;
 use calamine::{open_workbook_auto, Data, Dimensions, Reader, Sheets};
 use chrono::{Datelike, Duration, Timelike};
@@ -96,6 +97,7 @@ pub fn parse_file_as(path: &Path, format: Option<FileFormat>) -> Result<Vec<Shee
         FileFormat::Html => parse_html(path),
         FileFormat::Text | FileFormat::Markdown => parse_text(path),
         FileFormat::Dbf => parse_dbf(path),
+        FileFormat::Sqlite => parse_sqlite(path),
         FileFormat::Xml => parse_xml(path),
         FileFormat::Docx => parse_docx(path),
         FileFormat::Pptx => parse_pptx(path),
@@ -833,6 +835,7 @@ pub fn parse_file_metadata(path: &Path) -> Result<Vec<SheetMetadata>> {
         Some(FileFormat::Tsv) => parse_delimited_metadata(path, b'\t'),
         Some(FileFormat::Html) => parse_html_metadata(path),
         Some(FileFormat::Text) | Some(FileFormat::Markdown) => parse_text_metadata(path),
+        Some(FileFormat::Sqlite) => parse_sqlite_metadata(path),
         Some(FileFormat::Dbf)
         | Some(FileFormat::Xml)
         | Some(FileFormat::Docx)
@@ -1144,6 +1147,7 @@ pub fn parse_file_repair(path: &Path) -> Result<Vec<SheetData>> {
         Some(FileFormat::Pptx) => parse_pptx(path),
         Some(FileFormat::Pdf) => parse_pdf(path),
         Some(FileFormat::Parquet) => parse_parquet(path),
+        Some(FileFormat::Sqlite) => parse_sqlite(path),
         _ => parse_xlsx_repair(path),
     }
 }
@@ -1157,6 +1161,7 @@ where
         Some(FileFormat::Csv)
         | Some(FileFormat::Tsv)
         | Some(FileFormat::Dbf)
+        | Some(FileFormat::Sqlite)
         | Some(FileFormat::Xml)
         | Some(FileFormat::Docx)
         | Some(FileFormat::Pptx)

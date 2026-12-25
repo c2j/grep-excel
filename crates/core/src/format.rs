@@ -19,6 +19,8 @@ pub enum FileFormat {
     Markdown,
     /// dBase database files: .dbf
     Dbf,
+    /// SQLite database files: .sqlite .sqlite3 .db .db3 — user tables/views read-only
+    Sqlite,
     /// XML data files: .xml
     Xml,
     /// Word documents (OOXML): .docx — tables extracted from word/document.xml
@@ -49,6 +51,12 @@ impl FileFormat {
             Some(Self::Markdown)
         } else if ext.eq_ignore_ascii_case("dbf") {
             Some(Self::Dbf)
+        } else if ext.eq_ignore_ascii_case("sqlite")
+            || ext.eq_ignore_ascii_case("sqlite3")
+            || ext.eq_ignore_ascii_case("db")
+            || ext.eq_ignore_ascii_case("db3")
+        {
+            Some(Self::Sqlite)
         } else if ext.eq_ignore_ascii_case("xml") {
             Some(Self::Xml)
         } else if ext.eq_ignore_ascii_case("docx") {
@@ -80,6 +88,7 @@ impl FileFormat {
             "txt" | "text" => Some(Self::Text),
             "md" | "markdown" => Some(Self::Markdown),
             "dbf" => Some(Self::Dbf),
+            "sqlite" | "sqlite3" | "db" | "db3" => Some(Self::Sqlite),
             "xml" => Some(Self::Xml),
             "docx" => Some(Self::Docx),
             "pptx" => Some(Self::Pptx),
@@ -92,14 +101,16 @@ impl FileFormat {
 
     /// Human-readable names accepted by `from_name()`, for help text.
     pub const ALL_NAMES: &[&str] = &[
-        "csv", "tsv", "html", "txt", "md", "dbf", "xml", "excel", "docx", "pptx", "pdf", "parquet",
+        "csv", "tsv", "html", "txt", "md", "dbf", "sqlite", "xml", "excel", "docx", "pptx", "pdf",
+        "parquet",
     ];
 
     /// All extensions recognized as table files (for archive filtering).
     /// Derived at compile time from the same extension→format mapping.
     pub const TABLE_EXTENSIONS: &[&str] = &[
         "xlsx", "xls", "xlsm", "xlsb", "ods", "csv", "tsv", "tab", "html", "htm", "txt", "md",
-        "markdown", "dbf", "xml", "docx", "pptx", "pdf", "parquet",
+        "markdown", "dbf", "sqlite", "sqlite3", "db", "db3", "xml", "docx", "pptx", "pdf",
+        "parquet",
     ];
 }
 
@@ -178,5 +189,52 @@ mod tests {
     #[test]
     fn table_extensions_include_pdf() {
         assert!(FileFormat::TABLE_EXTENSIONS.contains(&"pdf"));
+    }
+
+    #[test]
+    fn from_name_sqlite_variants() {
+        assert_eq!(FileFormat::from_name("sqlite"), Some(FileFormat::Sqlite));
+        assert_eq!(FileFormat::from_name("SQLITE3"), Some(FileFormat::Sqlite));
+        assert_eq!(FileFormat::from_name("db"), Some(FileFormat::Sqlite));
+        assert_eq!(FileFormat::from_name("db3"), Some(FileFormat::Sqlite));
+    }
+
+    #[test]
+    fn from_path_sqlite_extensions() {
+        use std::path::Path;
+        assert_eq!(
+            FileFormat::from_path(Path::new("data.sqlite")),
+            Some(FileFormat::Sqlite)
+        );
+        assert_eq!(
+            FileFormat::from_path(Path::new("DATA.SQLITE3")),
+            Some(FileFormat::Sqlite)
+        );
+        assert_eq!(
+            FileFormat::from_path(Path::new("legacy.db")),
+            Some(FileFormat::Sqlite)
+        );
+        assert_eq!(
+            FileFormat::from_path(Path::new("backup.DB3")),
+            Some(FileFormat::Sqlite)
+        );
+    }
+
+    #[test]
+    fn all_names_contains_sqlite_once() {
+        assert_eq!(
+            FileFormat::ALL_NAMES
+                .iter()
+                .filter(|n| **n == "sqlite")
+                .count(),
+            1
+        );
+    }
+
+    #[test]
+    fn table_extensions_include_sqlite_family() {
+        for ext in ["sqlite", "sqlite3", "db", "db3"] {
+            assert!(FileFormat::TABLE_EXTENSIONS.contains(&ext));
+        }
     }
 }

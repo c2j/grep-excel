@@ -9,6 +9,7 @@ pub mod parquet_table;
 pub mod pdf_table;
 pub mod pptx_table;
 pub mod source;
+pub mod sqlite_table;
 pub mod text_table;
 pub mod types;
 pub mod xml_table;

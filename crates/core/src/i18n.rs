@@ -1736,3 +1736,14 @@ pub fn parquet_repair_not_supported() -> &'static str {
         Lang::En => "--repair is not supported for Parquet files (xlsx only).",
     }
 }
+
+// ─────────────────────────────────────────────────────────────
+// SQLite input
+// ─────────────────────────────────────────────────────────────
+
+pub fn sqlite_not_enabled() -> &'static str {
+    match current() {
+        Lang::Zh => "SQLite 输入支持未启用。请使用 --features sqlite-input 重新编译以启用 .sqlite/.db 文件读取。",
+        Lang::En => "SQLite input support is not enabled. Rebuild with --features sqlite-input to enable reading .sqlite/.db files.",
+    }
+}
